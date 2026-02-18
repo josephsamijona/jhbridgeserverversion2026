@@ -13,9 +13,9 @@ async function seedAdmin() {
         await sequelize.authenticate();
         console.log('✅ MySQL connection established');
 
-        // Sync JH tables (creates if not exists)
-        await sequelize.sync({ alter: true });
-        console.log('✅ Tables synchronized');
+        // Sync only the JH users table (models/index.js handles this, but ensure it's ready)
+        await JhUser.sync({ alter: true });
+        console.log('✅ jh_users table synchronized');
 
         // Check if admin already exists
         const existingAdmin = await JhUser.findOne({ where: { email } });

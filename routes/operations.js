@@ -60,12 +60,12 @@ router.get('/assignments', requireAuth, async (req, res) => {
                 {
                     model: DjangoInterpreter,
                     as: 'interpreter',
-                    attributes: ['id', 'first_name', 'last_name', 'email', 'phone'],
+                    attributes: ['id', 'hourly_rate', 'active'],
                 },
                 {
                     model: DjangoClient,
                     as: 'client',
-                    attributes: ['id', 'company_name', 'contact_name', 'contact_email'],
+                    attributes: ['id', 'company_name', 'email', 'phone'],
                 },
             ],
             limit: parseInt(limit),

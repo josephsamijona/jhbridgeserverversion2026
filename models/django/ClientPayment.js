@@ -28,10 +28,10 @@ module.exports = (sequelize) => {
             allowNull: false,
         },
         invoice_number: {
-            type: DataTypes.STRING(100),
+            type: DataTypes.STRING(50),
             allowNull: true,
         },
-        reference_number: {
+        external_reference: {
             type: DataTypes.STRING(100),
             allowNull: true,
         },
@@ -39,19 +39,17 @@ module.exports = (sequelize) => {
             type: DataTypes.TEXT,
             allowNull: true,
         },
-        processed_at: {
+        payment_date: {
             type: DataTypes.DATE,
             allowNull: true,
         },
-        created_at: {
+        due_date: {
             type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW,
+            allowNull: true,
         },
-        updated_at: {
+        completed_date: {
             type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW,
+            allowNull: true,
         },
     }, {
         tableName: 'app_clientpayment',

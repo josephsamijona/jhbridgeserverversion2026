@@ -13,7 +13,7 @@ router.get('/notifications', requireAuth, async (req, res) => {
     try {
         const { is_read, notification_type, limit = 50, offset = 0 } = req.query;
 
-        let where = { recipient_id: req.user.id };
+        let where = { recipient_id: req.user.userId };
 
         if (is_read !== undefined) {
             where.is_read = is_read === 'true';
@@ -34,7 +34,7 @@ router.get('/notifications', requireAuth, async (req, res) => {
         const total = await DjangoNotification.count({ where });
 
         const unreadCount = await DjangoNotification.count({
-            where: { recipient_id: req.user.id, is_read: false },
+            where: { recipient_id: req.user.userId, is_read: false },
         });
 
         res.json({
@@ -60,7 +60,7 @@ router.get('/notifications/:id', requireAuth, async (req, res) => {
         }
 
         // Only allow user to view their own notifications
-        if (notification.recipient_id !== req.user.id) {
+        if (notification.recipient_id !== req.user.userId) {
             return res.status(403).json({ error: 'Unauthorized' });
         }
 
@@ -111,7 +111,7 @@ router.patch('/notifications/:id/read', requireAuth, async (req, res) => {
             return res.status(404).json({ error: 'Notification not found' });
         }
 
-        if (notification.recipient_id !== req.user.id) {
+        if (notification.recipient_id !== req.user.userId) {
             return res.status(403).json({ error: 'Unauthorized' });
         }
 
@@ -132,7 +132,7 @@ router.patch('/notifications/mark-all-read', requireAuth, async (req, res) => {
     try {
         await DjangoNotification.update(
             { is_read: true, read_at: new Date() },
-            { where: { recipient_id: req.user.id, is_read: false } }
+            { where: { recipient_id: req.user.userId, is_read: false } }
         );
 
         res.json({ message: 'All notifications marked as read' });
@@ -151,7 +151,7 @@ router.delete('/notifications/:id', requireAuth, async (req, res) => {
             return res.status(404).json({ error: 'Notification not found' });
         }
 
-        if (notification.recipient_id !== req.user.id) {
+        if (notification.recipient_id !== req.user.userId) {
             return res.status(403).json({ error: 'Unauthorized' });
         }
 

@@ -19,9 +19,13 @@ module.exports = (sequelize) => {
             type: DataTypes.STRING(50),
             allowNull: false,
         },
-        expense_date: {
+        date_incurred: {
             type: DataTypes.DATE,
             allowNull: false,
+        },
+        date_paid: {
+            type: DataTypes.DATE,
+            allowNull: true,
         },
         status: {
             type: DataTypes.STRING(20),
@@ -36,23 +40,9 @@ module.exports = (sequelize) => {
             type: DataTypes.INTEGER,
             allowNull: true,
         },
-        approved_at: {
-            type: DataTypes.DATE,
-            allowNull: true,
-        },
         notes: {
             type: DataTypes.TEXT,
             allowNull: true,
-        },
-        created_at: {
-            type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW,
-        },
-        updated_at: {
-            type: DataTypes.DATE,
-            allowNull: false,
-            defaultValue: DataTypes.NOW,
         },
     }, {
         tableName: 'app_expense',

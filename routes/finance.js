@@ -289,12 +289,12 @@ router.get('/expenses', requireAuth, async (req, res) => {
         }
 
         if (start_date || end_date) {
-            where.expense_date = {};
+            where.date_incurred = {};
             if (start_date) {
-                where.expense_date[Op.gte] = new Date(start_date);
+                where.date_incurred[Op.gte] = new Date(start_date);
             }
             if (end_date) {
-                where.expense_date[Op.lte] = new Date(end_date);
+                where.date_incurred[Op.lte] = new Date(end_date);
             }
         }
 
@@ -302,7 +302,7 @@ router.get('/expenses', requireAuth, async (req, res) => {
             where,
             limit: parseInt(limit),
             offset: parseInt(offset),
-            order: [['expense_date', 'DESC']],
+            order: [['date_incurred', 'DESC']],
         });
 
         const total = await DjangoExpense.count({ where });
@@ -465,7 +465,7 @@ router.get('/overview', requireAuth, async (req, res) => {
 
         // Calculate total revenue (client payments)
         const revenueResult = await DjangoClientPayment.findOne({
-            where: { ...dateFilter, status: 'PROCESSED' },
+            where: { ...dateFilter, status: 'COMPLETED' },
             attributes: [[sequelize.fn('SUM', sequelize.col('amount')), 'total']],
             raw: true,
         });
@@ -473,7 +473,7 @@ router.get('/overview', requireAuth, async (req, res) => {
 
         // Calculate total payouts (interpreter payments)
         const payoutsResult = await DjangoInterpreterPayment.findOne({
-            where: { ...dateFilter, status: 'PROCESSED' },
+            where: { ...dateFilter, status: 'COMPLETED' },
             attributes: [[sequelize.fn('SUM', sequelize.col('amount')), 'total']],
             raw: true,
         });
@@ -483,7 +483,7 @@ router.get('/overview', requireAuth, async (req, res) => {
         const expensesResult = await DjangoExpense.findOne({
             where: {
                 status: 'APPROVED',
-                expense_date: dateFilter.created_at || {},
+                ...(dateFilter.created_at ? { date_incurred: dateFilter.created_at } : {}),
             },
             attributes: [[sequelize.fn('SUM', sequelize.col('amount')), 'total']],
             raw: true,
@@ -525,14 +525,14 @@ router.get('/transactions', requireAuth, async (req, res) => {
 
         // Fetch recent client payments
         const clientPayments = await DjangoClientPayment.findAll({
-            include: [{ model: DjangoClient, as: 'client' }],
+            include: [{ model: DjangoClient, as: 'client', attributes: ['id', 'company_name', 'email', 'phone'] }],
             limit: parseInt(limit),
-            order: [['created_at', 'DESC']],
+            order: [['payment_date', 'DESC']],
         });
 
         // Fetch recent interpreter payments
         const interpreterPayments = await DjangoInterpreterPayment.findAll({
-            include: [{ model: DjangoInterpreter, as: 'interpreter' }],
+            include: [{ model: DjangoInterpreter, as: 'interpreter', attributes: ['id'] }],
             limit: parseInt(limit),
             order: [['created_at', 'DESC']],
         });
@@ -540,7 +540,7 @@ router.get('/transactions', requireAuth, async (req, res) => {
         // Fetch recent expenses
         const expenses = await DjangoExpense.findAll({
             limit: parseInt(limit),
-            order: [['expense_date', 'DESC']],
+            order: [['date_incurred', 'DESC']],
         });
 
         // Combine and format
@@ -549,7 +549,7 @@ router.get('/transactions', requireAuth, async (req, res) => {
                 type: 'CLIENT_PAYMENT',
                 id: p.id,
                 amount: p.amount,
-                date: p.created_at,
+                date: p.payment_date,
                 status: p.status,
                 description: `Payment from ${p.client?.company_name || 'Unknown'}`,
                 details: p,
@@ -560,14 +560,14 @@ router.get('/transactions', requireAuth, async (req, res) => {
                 amount: p.amount,
                 date: p.created_at,
                 status: p.status,
-                description: `Payment to ${p.interpreter?.first_name} ${p.interpreter?.last_name}`,
+                description: `Interpreter payment #${p.id}`,
                 details: p,
             })),
             ...expenses.map(e => ({
                 type: 'EXPENSE',
                 id: e.id,
                 amount: e.amount,
-                date: e.expense_date,
+                date: e.date_incurred,
                 status: e.status,
                 description: e.description,
                 details: e,
